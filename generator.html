@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore Link Chat Rapido</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="card w-full max-w-md p-8">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">Generatore Link Chat</h1>
+        
+        <div class="space-y-4">
+            <!-- Input WhatsApp -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Numero WhatsApp (es. 391234567890)</label>
+                <input type="text" id="whatsapp" placeholder="Inserisci numero con prefisso" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none transition-all">
+            </div>
+
+            <!-- Input Telegram -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">ID Telegram (username senza @)</label>
+                <input type="text" id="telegram" placeholder="Esempio: mariorossi" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
+            </div>
+
+            <!-- Input Messaggio -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Messaggio (opzionale)</label>
+                <textarea id="message" rows="3" placeholder="Scrivi il tuo messaggio qui..." 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all"></textarea>
+            </div>
+
+            <button onclick="generateLinks()" 
+                class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition-colors shadow-lg">
+                Genera Link
+            </button>
+        </div>
+
+        <!-- Risultati -->
+        <div id="results" class="mt-8 space-y-3 hidden">
+            <h3 class="text-lg font-semibold text-gray-700 border-b pb-2">Link Generati:</h3>
+            
+            <div id="wa-result" class="hidden">
+                <p class="text-xs text-gray-500 mb-1">WhatsApp:</p>
+                <a id="wa-link" href="#" target="_blank" class="block p-3 bg-green-50 text-green-700 rounded border border-green-200 break-all hover:bg-green-100 transition-colors"></a>
+            </div>
+
+            <div id="tg-result" class="hidden">
+                <p class="text-xs text-gray-500 mb-1">Telegram:</p>
+                <a id="tg-link" href="#" target="_blank" class="block p-3 bg-blue-50 text-blue-700 rounded border border-blue-200 break-all hover:bg-blue-100 transition-colors"></a>
+            </div>
+            
+            <p id="error-msg" class="text-red-500 text-sm italic hidden">Inserisci almeno un contatto per generare i link.</p>
+        </div>
+    </div>
+
+    <script>
+        function generateLinks() {
+            const waNumber = document.getElementById('whatsapp').value.trim().replace(/\s+/g, '');
+            const tgId = document.getElementById('telegram').value.trim().replace('@', '');
+            const msg = document.getElementById('message').value.trim();
+            
+            const resultsDiv = document.getElementById('results');
+            const waResult = document.getElementById('wa-result');
+            const tgResult = document.getElementById('tg-result');
+            const errorMsg = document.getElementById('error-msg');
+            
+            // Mostra sezione risultati
+            resultsDiv.classList.remove('hidden');
+            
+            if (!waNumber && !tgId) {
+                errorMsg.classList.remove('hidden');
+                waResult.classList.add('hidden');
+                tgResult.classList.add('hidden');
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+
+            // Logica WhatsApp
+            if (waNumber) {
+                let waUrl = `https://wa.me/${waNumber}`;
+                if (msg) {
+                    waUrl += `?text=${encodeURIComponent(msg)}`;
+                }
+                const waLink = document.getElementById('wa-link');
+                waLink.href = waUrl;
+                waLink.textContent = waUrl;
+                waResult.classList.remove('hidden');
+            } else {
+                waResult.classList.add('hidden');
+            }
+
+            // Logica Telegram
+            if (tgId) {
+                // Telegram non supporta il pre-riempimento del messaggio tramite link t.me semplice verso utenti
+                // ma supporta l'apertura della chat
+                let tgUrl = `https://t.me/${tgId}`;
+                const tgLink = document.getElementById('tg-link');
+                tgLink.href = tgUrl;
+                tgLink.textContent = tgUrl;
+                tgResult.classList.remove('hidden');
+            } else {
+                tgResult.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
